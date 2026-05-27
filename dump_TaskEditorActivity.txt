@@ -1,0 +1,413 @@
+  1: package com.example.myapplication;
+  2: 
+  3: import android.content.Context;
+  4: import android.content.Intent;
+  5: import android.os.Bundle;
+  6: import android.text.TextUtils;
+  7: import android.widget.TextView;
+  8: import android.widget.Toast;
+  9: 
+ 10: import androidx.activity.EdgeToEdge;
+ 11: import androidx.annotation.Nullable;
+ 12: import androidx.appcompat.app.AppCompatActivity;
+ 13: import androidx.core.graphics.Insets;
+ 14: import androidx.core.view.ViewCompat;
+ 15: import androidx.core.view.WindowInsetsCompat;
+ 16: 
+ 17: import com.example.myapplication.data.Priority;
+ 18: import com.example.myapplication.data.TaskItem;
+ 19: import com.example.myapplication.data.TasksRepository;
+ 20: import com.google.android.material.button.MaterialButton;
+ 21: import com.google.android.material.button.MaterialButtonToggleGroup;
+ 22: import com.google.android.material.datepicker.MaterialDatePicker;
+ 23: import com.google.android.material.textfield.TextInputEditText;
+ 24: import com.google.android.material.timepicker.MaterialTimePicker;
+ 25: import com.google.android.material.timepicker.TimeFormat;
+ 26: import com.google.firebase.auth.FirebaseAuth;
+ 27: import com.google.firebase.firestore.DocumentSnapshot;
+ 28: 
+ 29: import java.text.SimpleDateFormat;
+ 30: import java.util.Calendar;
+ 31: import java.util.Date;
+ 32: import java.util.Locale;
+ 33: 
+ 34: public class TaskEditorActivity extends AppCompatActivity {
+ 35:     private static final String EXTRA_TASK_ID = "extra_task_id";
+ 36: 
+ 37:     private final TasksRepository repo = new TasksRepository();
+ 38:     private final SimpleDateFormat dateFormat = new SimpleDateFormat("MMM dd, yyyy, h:mm a", Locale.getDefault());
+ 39: 
+ 40:     private @Nullable String taskId;
+ 41:     private long startAt;
+ 42:     private long endAt;
+ 43:     private boolean completed;
+ 44:     private boolean isMyPriority;
+ 45:     private long reminderBeforeMillis = 3600000L; // Mặc định 1 giờ
+ 46:     private boolean reminded;
+ 47:     private long createdAt;
+ 48:     private long completedAt;
+ 49:     private long customReminderTime = 0; // Thời gian nhắc nhở tùy chọn (epoch millis)
+ 50: 
+ 51:     private TextInputEditText etTitle;
+ 52:     private TextInputEditText etDesc;
+ 53:     private MaterialButton btnStartDate;
+ 54:     private MaterialButton btnStartTime;
+ 55:     private MaterialButton btnEndDate;
+ 56:     private MaterialButton btnEndTime;
+ 57:     private com.google.android.material.chip.ChipGroup chipGroupReminder;
+ 58:     private MaterialButton btnSave;
+ 59:     private MaterialButton btnDelete;
+ 60:     private MaterialButtonToggleGroup togglePriority;
+ 61:     private android.widget.TextView tvReminderSummary;
+ 62: 
+ 63:     public static Intent newIntentCreate(Context ctx) {
+ 64:         return new Intent(ctx, TaskEditorActivity.class);
+ 65:     }
+ 66: 
+ 67:     public static Intent newIntentEdit(Context ctx, String taskId) {
+ 68:         Intent i = new Intent(ctx, TaskEditorActivity.class);
+ 69:         i.putExtra(EXTRA_TASK_ID, taskId);
+ 70:         return i;
+ 71:     }
+ 72: 
+ 73:     @Override
+ 74:     protected void onCreate(@Nullable Bundle savedInstanceState) {
+ 75:         EdgeToEdge.enable(this);
+ 76:         super.onCreate(savedInstanceState);
+ 77:         setContentView(R.layout.activity_task_editor);
+ 78: 
+ 79:         android.view.View root = findViewById(R.id.root);
+ 80:         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+ 81:             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+ 82:             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+ 83:             return insets;
+ 84:         });
+ 85: 
+ 86:         taskId = getIntent().getStringExtra(EXTRA_TASK_ID);
+ 87:         long now = System.currentTimeMillis();
+ 88:         startAt = now;
+ 89:         endAt = now + 60 * 60 * 1000L;
+ 90: 
+ 91:         etTitle = findViewById(R.id.et_title);
+ 92:         etDesc = findViewById(R.id.et_desc);
+ 93:         btnStartDate = findViewById(R.id.btn_start_date);
+ 94:         btnStartTime = findViewById(R.id.btn_start_time);
+ 95:         btnEndDate = findViewById(R.id.btn_end_date);
+ 96:         btnEndTime = findViewById(R.id.btn_end_time);
+ 97:         chipGroupReminder = findViewById(R.id.chip_group_reminder);
+ 98:         btnSave = findViewById(R.id.btn_save);
+ 99:         btnDelete = findViewById(R.id.btn_delete);
+100:         togglePriority = findViewById(R.id.toggle_priority);
+101:         tvReminderSummary = findViewById(R.id.tv_reminder_summary);
+102: 
+103:         // default selection
+104:         togglePriority.check(R.id.priority_medium);
+105: 
+106:         btnStartDate.setOnClickListener(v -> pickDate(true));
+107:         btnStartTime.setOnClickListener(v -> pickTime(true));
+108:         btnEndDate.setOnClickListener(v -> pickDate(false));
+109:         btnEndTime.setOnClickListener(v -> pickTime(false));
+110: 
+111:         chipGroupReminder.setOnCheckedChangeListener((group, checkedId) -> {
+112:             if (checkedId == R.id.chip_1h) {
+113:                 reminderBeforeMillis = 3600000L;
+114:                 customReminderTime = 0;
+115:             } else if (checkedId == R.id.chip_1d) {
+116:                 reminderBeforeMillis = 86400000L;
+117:                 customReminderTime = 0;
+118:             } else if (checkedId == R.id.chip_1w) {
+119:                 reminderBeforeMillis = 604800000L;
+120:                 customReminderTime = 0;
+121:             } else if (checkedId == R.id.chip_custom) {
+122:                 if (customReminderTime == 0) pickCustomReminder();
+123:             }
+124:             updateReminderUI();
+125:         });
+126: 
+127:         findViewById(R.id.btn_custom_reminder_time).setOnClickListener(v -> pickCustomReminder());
+128: 
+129:         btnSave.setOnClickListener(v -> onSave());
+130:         btnDelete.setOnClickListener(v -> onDelete());
+131:         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+132: 
+133:         syncTimeButtons();
+134: 
+135:         TextView tvHeader = findViewById(R.id.title);
+136:         if (!TextUtils.isEmpty(taskId)) {
+137:             tvHeader.setText("Edit Task");
+138:             btnDelete.setVisibility(android.view.View.VISIBLE);
+139:             loadTask(taskId);
+140:         } else {
+141:             tvHeader.setText("Create Task");
+142:             btnDelete.setVisibility(android.view.View.GONE);
+143:             isMyPriority = true; // Tự động đưa vào mục Ưu tiên (đang thực hiện)
+144:             togglePriority.check(R.id.priority_high); // Mặc định là quan trọng
+145:         }
+146:     }
+147: 
+148:     private void loadTask(String id) {
+149:         repo.getById(id).addOnSuccessListener(snapshot -> applySnapshot(snapshot))
+150:                 .addOnFailureListener(e -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+151:     }
+152: 
+153:     private void applySnapshot(DocumentSnapshot snapshot) {
+154:         if (!snapshot.exists()) return;
+155:         String title = snapshot.getString("title");
+156:         String desc = snapshot.getString("description");
+157:         Long s = snapshot.getLong("startAt");
+158:         Long e = snapshot.getLong("endAt");
+159:         String p = snapshot.getString("priority");
+160:         Boolean c = snapshot.getBoolean("completed");
+161:         Boolean imp = snapshot.getBoolean("isMyPriority");
+162: 
+163:         if (title != null) etTitle.setText(title);
+164:         if (desc != null) etDesc.setText(desc);
+165:         if (s != null) startAt = s;
+166:         if (e != null) endAt = e;
+167:         completed = c != null && c;
+168:         isMyPriority = imp != null && imp;
+169: 
+170:         Long rbm = snapshot.getLong("reminderBeforeMillis");
+171:         if (rbm != null) reminderBeforeMillis = rbm;
+172:         Boolean rem = snapshot.getBoolean("reminded");
+173:         reminded = rem != null && rem;
+174:         
+175:         Long ca = snapshot.getLong("createdAt");
+176:         if (ca != null) createdAt = ca;
+177:         Long compA = snapshot.getLong("completedAt");
+178:         if (compA != null) completedAt = compA;
+179: 
+180:         if (reminderBeforeMillis != 3600000L && reminderBeforeMillis != 86400000L && reminderBeforeMillis != 604800000L && reminderBeforeMillis > 0) {
+181:             customReminderTime = endAt - reminderBeforeMillis;
+182:         } else {
+183:             customReminderTime = 0;
+184:         }
+185: 
+186:         Priority pr = Priority.MEDIUM;
+187:         if ("LOW".equals(p)) pr = Priority.LOW;
+188:         else if ("HIGH".equals(p)) pr = Priority.HIGH;
+189: 
+190:         if (pr == Priority.LOW) togglePriority.check(R.id.priority_low);
+191:         else if (pr == Priority.HIGH) togglePriority.check(R.id.priority_high);
+192:         else togglePriority.check(R.id.priority_medium);
+193: 
+194:         syncTimeButtons();
+195:     }
+196: 
+197:     private final SimpleDateFormat dayFormat = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault());
+198:     private final SimpleDateFormat timeFormat = new SimpleDateFormat("h:mm a", Locale.getDefault());
+199: 
+200:     private void syncTimeButtons() {
+201:         btnStartDate.setText(dayFormat.format(new Date(startAt)));
+202:         btnStartTime.setText(timeFormat.format(new Date(startAt)));
+203:         btnEndDate.setText(dayFormat.format(new Date(endAt)));
+204:         btnEndTime.setText(timeFormat.format(new Date(endAt)));
+205:         updateReminderUI();
+206:     }
+207: 
+208:     private void updateReminderUI() {
+209:         android.widget.Button btnCustom = findViewById(R.id.btn_custom_reminder_time);
+210:         String summary = "Thông báo: ";
+211: 
+212:         if (reminderBeforeMillis == 3600000L && customReminderTime == 0) {
+213:             chipGroupReminder.check(R.id.chip_1h);
+214:             summary += "1 giờ trước hạn chót";
+215:         } else if (reminderBeforeMillis == 86400000L && customReminderTime == 0) {
+216:             chipGroupReminder.check(R.id.chip_1d);
+217:             summary += "1 ngày trước hạn chót";
+218:         } else if (reminderBeforeMillis == 604800000L && customReminderTime == 0) {
+219:             chipGroupReminder.check(R.id.chip_1w);
+220:             summary += "1 tuần trước hạn chót";
+221:         } else {
+222:             chipGroupReminder.check(R.id.chip_custom);
+223:             if (customReminderTime > 0) {
+224:                 summary += "Vào lúc " + dateFormat.format(new Date(customReminderTime));
+225:             } else {
+226:                 summary += "Chưa chọn thời gian tùy chỉnh";
+227:             }
+228:         }
+229: 
+230:         tvReminderSummary.setText(summary);
+231: 
+232:         if (chipGroupReminder.getCheckedChipId() == R.id.chip_custom) {
+233:             btnCustom.setVisibility(android.view.View.VISIBLE);
+234:             if (customReminderTime > 0) {
+235:                 btnCustom.setText(dateFormat.format(new Date(customReminderTime)));
+236:             } else {
+237:                 btnCustom.setText("Chọn ngày & giờ");
+238:             }
+239:         } else {
+240:             btnCustom.setVisibility(android.view.View.GONE);
+241:         }
+242:     }
+243: 
+244:     private void pickCustomReminder() {
+245:         MaterialDatePicker<Long> datePicker = MaterialDatePicker.Builder.datePicker()
+246:                 .setTitleText("Select Reminder Date")
+247:                 .setSelection(customReminderTime > 0 ? customReminderTime : System.currentTimeMillis())
+248:                 .build();
+249: 
+250:         datePicker.addOnPositiveButtonClickListener(selection -> {
+251:             Calendar dateCal = Calendar.getInstance();
+252:             dateCal.setTimeInMillis(selection);
+253:             
+254:             MaterialTimePicker timePicker = new MaterialTimePicker.Builder()
+255:                     .setTimeFormat(TimeFormat.CLOCK_12H)
+256:                     .setHour(10)
+257:                     .setMinute(0)
+258:                     .setTitleText("Select Reminder Time")
+259:                     .build();
+260:             
+261:             timePicker.addOnPositiveButtonClickListener(v -> {
+262:                 dateCal.set(Calendar.HOUR_OF_DAY, timePicker.getHour());
+263:                 dateCal.set(Calendar.MINUTE, timePicker.getMinute());
+264:                 
+265:                 customReminderTime = dateCal.getTimeInMillis();
+266:                 if (customReminderTime > endAt) {
+267:                     Toast.makeText(this, "Reminder must be before deadline", Toast.LENGTH_SHORT).show();
+268:                     customReminderTime = 0;
+269:                     chipGroupReminder.check(R.id.chip_1h);
+270:                     reminderBeforeMillis = 3600000L;
+271:                 } else {
+272:                     reminderBeforeMillis = endAt - customReminderTime;
+273:                 }
+274:                 updateReminderUI();
+275:             });
+276:             timePicker.show(getSupportFragmentManager(), "REMINDER_TIME_PICKER");
+277:         });
+278:         datePicker.show(getSupportFragmentManager(), "REMINDER_DATE_PICKER");
+279:     }
+280: 
+281:     private void pickDate(boolean isStart) {
+282:         MaterialDatePicker<Long> datePicker = MaterialDatePicker.Builder.datePicker()
+283:                 .setTitleText("Select Date")
+284:                 .setSelection(isStart ? startAt : endAt)
+285:                 .build();
+286: 
+287:         datePicker.addOnPositiveButtonClickListener(selection -> {
+288:             Calendar dateCal = Calendar.getInstance();
+289:             dateCal.setTimeInMillis(selection);
+290: 
+291:             Calendar currentCal = Calendar.getInstance();
+292:             currentCal.setTimeInMillis(isStart ? startAt : endAt);
+293: 
+294:             Calendar finalCal = Calendar.getInstance();
+295:             finalCal.set(dateCal.get(Calendar.YEAR), dateCal.get(Calendar.MONTH), dateCal.get(Calendar.DAY_OF_MONTH),
+296:                     currentCal.get(Calendar.HOUR_OF_DAY), currentCal.get(Calendar.MINUTE));
+297: 
+298:             if (isStart) startAt = finalCal.getTimeInMillis();
+299:             else {
+300:                 endAt = finalCal.getTimeInMillis();
+301:                 if (customReminderTime > 0) {
+302:                     reminderBeforeMillis = endAt - customReminderTime;
+303:                 }
+304:             }
+305: 
+306:             if (endAt < startAt) endAt = startAt;
+307:             syncTimeButtons();
+308:         });
+309:         datePicker.show(getSupportFragmentManager(), "DATE_PICKER");
+310:     }
+311: 
+312:     private void pickTime(boolean isStart) {
+313:         Calendar currentCal = Calendar.getInstance();
+314:         currentCal.setTimeInMillis(isStart ? startAt : endAt);
+315: 
+316:         MaterialTimePicker timePicker = new MaterialTimePicker.Builder()
+317:                 .setTimeFormat(TimeFormat.CLOCK_12H)
+318:                 .setHour(currentCal.get(Calendar.HOUR_OF_DAY))
+319:                 .setMinute(currentCal.get(Calendar.MINUTE))
+320:                 .setTitleText("Select Time")
+321:                 .build();
+322: 
+323:         timePicker.addOnPositiveButtonClickListener(v -> {
+324:             currentCal.set(Calendar.HOUR_OF_DAY, timePicker.getHour());
+325:             currentCal.set(Calendar.MINUTE, timePicker.getMinute());
+326: 
+327:             if (isStart) startAt = currentCal.getTimeInMillis();
+328:             else {
+329:                 endAt = currentCal.getTimeInMillis();
+330:                 if (customReminderTime > 0) {
+331:                     reminderBeforeMillis = endAt - customReminderTime;
+332:                 }
+333:             }
+334: 
+335:             if (endAt < startAt) endAt = startAt;
+336:             syncTimeButtons();
+337:         });
+338:         timePicker.show(getSupportFragmentManager(), "TIME_PICKER");
+339:     }
+340: 
+341:     private Priority readPriority() {
+342:         int checkedId = togglePriority.getCheckedButtonId();
+343:         if (checkedId == R.id.priority_low) return Priority.LOW;
+344:         if (checkedId == R.id.priority_high) return Priority.HIGH;
+345:         return Priority.MEDIUM;
+346:     }
+347: 
+348:     private void onSave() {
+349:         String title = etTitle.getText() != null ? etTitle.getText().toString().trim() : "";
+350:         String desc = etDesc.getText() != null ? etDesc.getText().toString().trim() : "";
+351:         if (title.isEmpty()) {
+352:             Toast.makeText(this, "Title is required", Toast.LENGTH_SHORT).show();
+353:             return;
+354:         }
+355: 
+356:         long now = System.currentTimeMillis();
+357:         // Nếu task đã hoàn thành nhưng người dùng đặt deadline mới ở tương lai
+358:         if (completed && endAt > now) {
+359:             completed = false;
+360:             createdAt = now;
+361:             completedAt = 0;
+362:             reminded = false;
+363:         }
+364: 
+365:         TaskItem item = new TaskItem(
+366:                 taskId,
+367:                 FirebaseAuth.getInstance().getUid(),
+368:                 title,
+369:                 desc,
+370:                 startAt,
+371:                 endAt,
+372:                 readPriority(),
+373:                 createdAt,
+374:                 System.currentTimeMillis(), // updatedAt
+375:                 completed,
+376:                 isMyPriority,
+377:                 reminderBeforeMillis,
+378:                 reminded,
+379:                 completed ? System.currentTimeMillis() : 0 // completedAt
+380:         );
+381: 
+382:         if (TextUtils.isEmpty(taskId)) {
+383:             repo.create(item)
+384:                     .addOnSuccessListener(ref -> {
+385:                         taskId = ref.getId();
+386:                         item.id = taskId;
+387:                         com.example.myapplication.service.ReminderManager.scheduleDeadlineReminder(this, item);
+388:                         Toast.makeText(this, "Created", Toast.LENGTH_SHORT).show();
+389:                         finish();
+390:                     })
+391:                     .addOnFailureListener(e -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+392:         } else {
+393:             repo.update(taskId, item)
+394:                     .addOnSuccessListener(unused -> {
+395:                         com.example.myapplication.service.ReminderManager.scheduleDeadlineReminder(this, item);
+396:                         Toast.makeText(this, "Saved", Toast.LENGTH_SHORT).show();
+397:                         finish();
+398:                     })
+399:                     .addOnFailureListener(e -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+400:         }
+401:     }
+402: 
+403:     private void onDelete() {
+404:         if (TextUtils.isEmpty(taskId)) return;
+405:         com.example.myapplication.service.ReminderManager.cancelDeadlineReminder(this, taskId);
+406:         repo.delete(taskId)
+407:                 .addOnSuccessListener(unused -> {
+408:                     Toast.makeText(this, "Deleted", Toast.LENGTH_SHORT).show();
+409:                     finish();
+410:                 })
+411:                 .addOnFailureListener(e -> Toast.makeText(this, e.getMessage(), Toast.LENGTH_LONG).show());
+412:     }
+413: }

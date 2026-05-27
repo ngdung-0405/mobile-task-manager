@@ -1,0 +1,28 @@
+# Android Studio / IntelliJ
+*.iml
+.idea/
+.gradle/
+
+# Build outputs
+build/
+app/build/
+/build
+/captures
+.externalNativeBuild/
+.cxx/
+
+# Local config
+local.properties
+
+# Logs
+*.log
+build_err*.txt
+build_output.txt
+crash_log*.txt
+error_log.txt
+fatal_log.txt
+err.txt
+
+# OS files
+.DS_Store
+Thumbs.db

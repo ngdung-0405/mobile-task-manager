@@ -1,0 +1,354 @@
+  1: package com.example.myapplication.ui.taskslist;
+  2: 
+  3: import android.content.Context;
+  4: import android.content.Intent;
+  5: import android.content.res.ColorStateList;
+  6: import android.graphics.Color;
+  7: import android.os.Bundle;
+  8: import android.view.View;
+  9: import android.widget.TextView;
+ 10: 
+ 11: import androidx.activity.EdgeToEdge;
+ 12: import androidx.annotation.Nullable;
+ 13: import androidx.appcompat.app.AppCompatActivity;
+ 14: import androidx.core.graphics.Insets;
+ 15: import androidx.core.view.ViewCompat;
+ 16: import androidx.core.view.WindowInsetsCompat;
+ 17: import androidx.recyclerview.widget.LinearLayoutManager;
+ 18: import androidx.recyclerview.widget.RecyclerView;
+ 19: 
+ 20: import com.example.myapplication.R;
+ 21: import com.example.myapplication.TaskEditorActivity;
+ 22: import com.example.myapplication.data.TasksRepository;
+ 23: import com.google.firebase.firestore.DocumentSnapshot;
+ 24: import com.google.firebase.firestore.ListenerRegistration;
+ 25: import com.google.firebase.firestore.Query;
+ 26: 
+ 27: import java.util.ArrayList;
+ 28: import java.util.Calendar;
+ 29: import java.util.Collections;
+ 30: import java.util.Comparator;
+ 31: import java.util.Date;
+ 32: import java.util.List;
+ 33: 
+ 34: public class TasksListActivity extends AppCompatActivity {
+ 35:     private static final String EXTRA_MODE = "extra_mode";
+ 36: 
+ 37:     public static Intent newIntent(Context ctx, TasksListMode mode) {
+ 38:         Intent i = new Intent(ctx, TasksListActivity.class);
+ 39:         i.putExtra(EXTRA_MODE, mode.name());
+ 40:         return i;
+ 41:     }
+ 42: 
+ 43:     private final TasksRepository repo = new TasksRepository();
+ 44:     private @Nullable ListenerRegistration registration;
+ 45: 
+ 46:     private TextView title;
+ 47:     private View empty;
+ 48:     private RecyclerView list;
+ 49:     private com.google.android.material.button.MaterialButton btnOverdue;
+ 50:     private TasksAdapter adapter;
+ 51: 
+ 52:     private RecyclerView calendarStrip;
+ 53:     private HorizontalCalendarAdapter calendarAdapter;
+ 54:     private final List<Date> calendarDates = new ArrayList<>();
+ 55:     private long selectedDayStart;
+ 56:     private TasksListMode mode;
+ 57: 
+ 58:     @Override
+ 59:     protected void onCreate(@Nullable Bundle savedInstanceState) {
+ 60:         EdgeToEdge.enable(this);
+ 61:         super.onCreate(savedInstanceState);
+ 62:         setContentView(R.layout.activity_tasks_list);
+ 63: 
+ 64:         View root = findViewById(R.id.root);
+ 65:         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+ 66:             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+ 67:             v.setPadding(bars.left + (int)(16 * getResources().getDisplayMetrics().density), 
+ 68:                          bars.top + (int)(8 * getResources().getDisplayMetrics().density), 
+ 69:                          bars.right + (int)(16 * getResources().getDisplayMetrics().density), 
+ 70:                          bars.bottom);
+ 71:             return insets;
+ 72:         });
+ 73: 
+ 74:         title = findViewById(R.id.title);
+ 75:         empty = findViewById(R.id.empty_state);
+ 76:         list = findViewById(R.id.recycler);
+ 77:         btnOverdue = findViewById(R.id.btn_view_overdue);
+ 78: 
+ 79:         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+ 80: 
+ 81:         list.setLayoutManager(new LinearLayoutManager(this));
+ 82:         adapter = new TasksAdapter(
+ 83:                 taskId -> startActivity(TaskEditorActivity.newIntentEdit(this, taskId)),
+ 84:                 (taskId, isCompleted) -> {
+ 85:                     repo.updateTaskStatus(taskId, isCompleted);
+ 86:                     if (isCompleted) {
+ 87:                         com.example.myapplication.service.ReminderManager.cancelDeadlineReminder(this, taskId);
+ 88:                     }
+ 89:                     if (this.mode == TasksListMode.PRIORITIES && isCompleted) {
+ 90:                         repo.updatePriorityStatus(taskId, false);
+ 91:                     }
+ 92:                 }
+ 93:         );
+ 94:         list.setAdapter(adapter);
+ 95: 
+ 96:         btnOverdue.setOnClickListener(v -> {
+ 97:             this.mode = TasksListMode.OVERDUE;
+ 98:             adapter.setMode(this.mode);
+ 99:             updateNavigationUI();
+100:             subscribe();
+101:         });
+102: 
+103:         calendarStrip = findViewById(R.id.calendar_strip);
+104:         calendarStrip.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
+105: 
+106:         this.mode = readMode(); 
+107:         adapter.setMode(this.mode);
+108: 
+109:         Calendar c = Calendar.getInstance();
+110:         c.set(Calendar.HOUR_OF_DAY, 0);
+111:         c.set(Calendar.MINUTE, 0);
+112:         c.set(Calendar.SECOND, 0);
+113:         c.set(Calendar.MILLISECOND, 0);
+114: 
+115:         if (mode == TasksListMode.UPCOMING) {
+116:             c.add(Calendar.DAY_OF_YEAR, 1);
+117:         }
+118: 
+119:         selectedDayStart = c.getTimeInMillis();
+120:         
+121:         Calendar cal = Calendar.getInstance();
+122:         cal.add(Calendar.DAY_OF_YEAR, -15);
+123:         for (int i = 0; i < 31; i++) {
+124:             calendarDates.add(cal.getTime());
+125:             cal.add(Calendar.DAY_OF_YEAR, 1);
+126:         }
+127: 
+128:         calendarAdapter = new HorizontalCalendarAdapter(calendarDates, date -> {
+129:             selectedDayStart = startOfDay(date);
+130:             updateModeFromDate(date);
+131:             adapter.setMode(this.mode);
+132:             updateNavigationUI();
+133:             subscribe();
+134:         });
+135:         calendarStrip.setAdapter(calendarAdapter);
+136: 
+137:         if (mode == TasksListMode.PRIORITIES || mode == TasksListMode.REMINDERS) {
+138:             calendarStrip.setVisibility(View.GONE);
+139:             if (mode == TasksListMode.PRIORITIES) {
+140:                 View btnAdd = findViewById(R.id.btn_add_priority);
+141:                 btnAdd.setVisibility(View.VISIBLE);
+142:                 btnAdd.setOnClickListener(v -> showTaskPickerDialog());
+143:             }
+144:         }
+145: 
+146:         findViewById(R.id.fab_add_task).setOnClickListener(v -> startActivity(TaskEditorActivity.newIntentCreate(this)));
+147: 
+148:         updateNavigationUI();
+149:         syncCalendarScroll();
+150:     }
+151: 
+152:     private void updateNavigationUI() {
+153:         if (mode == TasksListMode.OVERDUE) {
+154:             btnOverdue.setBackgroundTintList(ColorStateList.valueOf(getResources().getColor(R.color.brand_red, null)));
+155:             btnOverdue.setTextColor(Color.WHITE);
+156:             btnOverdue.setIconTint(ColorStateList.valueOf(Color.WHITE));
+157:             calendarAdapter.setSelectedDate(null);
+158:         } else {
+159:             btnOverdue.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+160:             btnOverdue.setTextColor(getResources().getColor(R.color.brand_red, null));
+161:             btnOverdue.setIconTint(ColorStateList.valueOf(getResources().getColor(R.color.brand_red, null)));
+162:             calendarAdapter.setSelectedDate(new Date(selectedDayStart));
+163:         }
+164:     }
+165: 
+166: 
+167:     private void syncCalendarScroll() {
+168:         for (int i = 0; i < calendarDates.size(); i++) {
+169:             if (startOfDay(calendarDates.get(i)) == selectedDayStart) {
+170:                 calendarStrip.scrollToPosition(i);
+171:                 break;
+172:             }
+173:         }
+174:     }
+175: 
+176:     private long startOfDay(Date date) {
+177:         Calendar c = Calendar.getInstance();
+178:         c.setTime(date);
+179:         c.set(Calendar.HOUR_OF_DAY, 0);
+180:         c.set(Calendar.MINUTE, 0);
+181:         c.set(Calendar.SECOND, 0);
+182:         c.set(Calendar.MILLISECOND, 0);
+183:         return c.getTimeInMillis();
+184:     }
+185: 
+186:     private void updateSelectedDay(Date date) {
+187:         selectedDayStart = startOfDay(date);
+188:     }
+189: 
+190: 
+191:     @Override
+192:     protected void onStart() {
+193:         super.onStart();
+194:         subscribe(); // Call subscribe without mode parameter
+195:     }
+196: 
+197:     @Override
+198:     protected void onStop() {
+199:         super.onStop();
+200:         if (registration != null) {
+201:             registration.remove();
+202:             registration = null;
+203:         }
+204:     }
+205: 
+206:     private TasksListMode readMode() {
+207:         String raw = getIntent().getStringExtra(EXTRA_MODE);
+208:         if (raw == null) return TasksListMode.TODAY;
+209:         try {
+210:             return TasksListMode.valueOf(raw);
+211:         } catch (Exception ignored) {
+212:             return TasksListMode.TODAY;
+213:         }
+214:     }
+215: 
+216:     private void subscribe() {
+217:         // Redirection to the new fetcher
+218:         fetchAndDisplay();
+219:     }
+220: 
+221:     // Keep the register/unregister for clean up
+222:     private void fetchAndDisplay() {
+223:         if (registration != null) {
+224:             registration.remove();
+225:             registration = null;
+226:         }
+227: 
+228:         long now = System.currentTimeMillis();
+229:         
+230:         Query q;
+231:         if (this.mode == TasksListMode.PRIORITIES) {
+232:             q = repo.queryMyPriorities();
+233:         } else if (this.mode == TasksListMode.OVERDUE) {
+234:             q = repo.queryOverdue(now);
+235:         } else if (this.mode == TasksListMode.REMINDERS) {
+236:             q = repo.queryReminders();
+237:         } else {
+238:             q = repo.queryTasksForSections(selectedDayStart);
+239:         }
+240: 
+241:         registration = q.addSnapshotListener((snap, err) -> {
+242:             if (err != null || snap == null) return;
+243: 
+244:             List<TaskRow> overdue = new ArrayList<>();
+245:             List<TaskRow> active = new ArrayList<>();
+246:             List<TaskRow> completed = new ArrayList<>();
+247: 
+248:             List<TaskRow> filteredList = new ArrayList<>();
+249:             for (DocumentSnapshot doc : snap.getDocuments()) {
+250:                 String id = doc.getId();
+251:                 String t = doc.getString("title");
+252:                 long sAt = doc.getLong("startAt") != null ? (long) doc.get("startAt") : 0;
+253:                 long eAt = doc.getLong("endAt") != null ? (long) doc.get("endAt") : 0;
+254:                 String p = doc.getString("priority");
+255:                 Boolean completedStatus = doc.getBoolean("completed");
+256:                 boolean isDone = completedStatus != null && completedStatus;
+257:                 long rBefore = doc.getLong("reminderBeforeMillis") != null ? (long) doc.get("reminderBeforeMillis") : 0;
+258:                 boolean isReminded = doc.getBoolean("reminded") != null && (boolean) doc.get("reminded");
+259:                 long cAt = doc.getLong("createdAt") != null ? (long) doc.get("createdAt") : 0;
+260: 
+261:                 if (this.mode == TasksListMode.REMINDERS) {
+262:                     if (isDone || rBefore <= 0) continue;
+263:                 } else {
+264:                     if (isDone) {
+265:                         completed.add(new TaskRow(id, t != null ? t : "(untitled)", sAt, eAt, p != null ? p : "MEDIUM", true, cAt, rBefore, isReminded));
+266:                         continue;
+267:                     }
+268:                 }
+269: 
+270:                 if (this.mode != TasksListMode.OVERDUE && 
+271:                     this.mode != TasksListMode.PRIORITIES && 
+272:                     this.mode != TasksListMode.REMINDERS && 
+273:                     eAt < selectedDayStart) {
+274:                     continue;
+275:                 }
+276:                 
+277:                 TaskRow row = new TaskRow(id, t != null ? t : "(untitled)", sAt, eAt, p != null ? p : "MEDIUM", isDone, cAt, rBefore, isReminded);
+278:                 if (eAt < now && this.mode != TasksListMode.REMINDERS) {
+279:                     overdue.add(row);
+280:                 } else {
+281:                     active.add(row);
+282:                 }
+283:             }
+284: 
+285:             if (this.mode == TasksListMode.PRIORITIES || this.mode == TasksListMode.OVERDUE || this.mode == TasksListMode.REMINDERS) {
+286:                 Comparator<TaskRow> comparator;
+287:                 if (this.mode == TasksListMode.REMINDERS) {
+288:                     comparator = (r1, r2) -> Long.compare(r1.endAt, r2.endAt);
+289:                 } else {
+290:                     comparator = (r1, r2) -> priorityValue(r2.priority) - priorityValue(r1.priority);
+291:                 }
+292:                 Collections.sort(overdue, comparator);
+293:                 Collections.sort(active, comparator);
+294:                 Collections.sort(completed, comparator);
+295:             }
+296: 
+297:             adapter.setSections(overdue, active, completed);
+298:             title.setText(modeTitle(this.mode));
+299:             
+300:             boolean isEmpty = overdue.isEmpty() && active.isEmpty() && completed.isEmpty();
+301:             empty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
+302:             list.setVisibility(isEmpty ? View.GONE : View.VISIBLE);
+303:         });
+304:     }
+305: 
+306:     private void updateModeFromDate(Date date) {
+307:         if (mode == TasksListMode.PRIORITIES || mode == TasksListMode.REMINDERS) return;
+308: 
+309:         long today = startOfDay(new Date());
+310:         long target = startOfDay(date);
+311: 
+312:         if (target == today) this.mode = TasksListMode.TODAY;
+313:         else if (target > today) this.mode = TasksListMode.UPCOMING;
+314:         else this.mode = TasksListMode.PAST_DAY;
+315:     }
+316: 
+317:     private void showTaskPickerDialog() {
+318:         repo.queryAllTasks().get().addOnSuccessListener(snap -> {
+319:             List<DocumentSnapshot> docs = snap.getDocuments();
+320:             String[] titles = new String[docs.size()];
+321:             boolean[] checked = new boolean[docs.size()];
+322:             for (int i = 0; i < docs.size(); i++) {
+323:                 titles[i] = docs.get(i).getString("title");
+324:                 Boolean isP = docs.get(i).getBoolean("isMyPriority");
+325:                 checked[i] = isP != null && isP;
+326:             }
+327: 
+328:             new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+329:                     .setTitle("Select Priorities")
+330:                     .setMultiChoiceItems(titles, checked, (dialog, which, isChecked) -> {
+331:                         repo.updatePriorityStatus(docs.get(which).getId(), isChecked);
+332:                     })
+333:                     .setPositiveButton("Done", null)
+334:                     .setOnDismissListener(d -> subscribe())
+335:                     .show();
+336:         });
+337:     }
+338: 
+339:     private int priorityValue(String priority) {
+340:         if ("HIGH".equalsIgnoreCase(priority)) return 2;
+341:         if ("MEDIUM".equalsIgnoreCase(priority)) return 1;
+342:         return 0; // LOW
+343:     }
+344: 
+345:     private String modeTitle(TasksListMode mode) {
+346:         if (mode == TasksListMode.OVERDUE) return "All Overdue";
+347:         if (mode == TasksListMode.UPCOMING) return "Upcoming";
+348:         if (mode == TasksListMode.PRIORITIES) return "My Priorities";
+349:         if (mode == TasksListMode.REMINDERS) return "Reminders";
+350:         if (mode == TasksListMode.PAST_DAY) return "Past Tasks";
+351:         return "Today";
+352:     }
+353: }
+354: 

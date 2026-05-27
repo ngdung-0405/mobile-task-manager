@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/et_project_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:hint="Project Name"
+        android:inputType="textPersonName"
+        android:padding="12dp"
+        android:backgroundTint="@color/brand_primary"
+        android:textColor="@color/dark_text_primary"
+        android:textColorHint="@color/dark_text_secondary" />
+
+    <EditText
+        android:id="@+id/et_project_desc"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:hint="Project Description (Optional)"
+        android:inputType="textMultiLine"
+        android:lines="3"
+        android:gravity="top|start"
+        android:padding="12dp"
+        android:backgroundTint="@color/brand_primary"
+        android:textColor="@color/dark_text_primary"
+        android:textColorHint="@color/dark_text_secondary" />
+
+</LinearLayout>

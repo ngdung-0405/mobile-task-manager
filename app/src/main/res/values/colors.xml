@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <!-- Neo-Clean Palette (Light Mode) -->
+    <color name="app_bg">#F5F7FA</color> <!-- Soft modern slate White -->
+    <color name="app_surface">#FFFFFF</color> <!-- Pure White -->
+    <color name="app_surface_variant">#EBF0F5</color> <!-- Soft contrast -->
+    <color name="app_divider">#D1D9E6</color> <!-- Clean separation -->
+    
+    <!-- Vivid Accents (Day optimized) -->
+    <color name="brand_primary">#00B4D8</color> <!-- Bright Cyan (less neon, more digital) -->
+    <color name="brand_secondary">#7209B7</color> <!-- Deep Indigo/Purple -->
+    <color name="brand_accent">#F72585</color> <!-- Vibrant Pink -->
+    <color name="brand_success">#06D6A0</color> <!-- Clean Mint -->
+    <color name="brand_warning">#FFB703</color> <!-- Vivid Amber -->
+    <color name="brand_error">#EF233C</color> <!-- Bold Red -->
+    
+    <!-- Text Colors -->
+    <color name="text_primary">#1A202C</color> <!-- Dark Slate for readability -->
+    <color name="text_secondary">#5C6D85</color> <!-- Medium Slate -->
+    <color name="text_hint">#94A3B8</color> <!-- Light Slate -->
+    
+    <!-- Category Mapping -->
+    <color name="accent_today">@color/brand_primary</color>
+    <color name="accent_overdue">@color/brand_error</color>
+    <color name="accent_upcoming">@color/brand_secondary</color>
+    <color name="accent_priorities">@color/brand_success</color>
+    <color name="accent_reminders">@color/brand_warning</color>
+
+    <color name="priority_high">@color/brand_error</color>
+    <color name="priority_medium">@color/brand_warning</color>
+    <color name="priority_low">@color/brand_primary</color>
+    
+    <!-- Brand Mappings (Semantic) -->
+    <color name="brand_purple">@color/brand_secondary</color>
+    <color name="brand_teal">@color/brand_success</color>
+    <color name="brand_red">@color/brand_error</color>
+    <color name="brand_orange">@color/brand_warning</color>
+    <color name="brand_blue">@color/brand_primary</color>
+    
+    <!-- Navigation -->
+    <color name="nav_indicator">#1500B4D8</color> <!-- 8% Cyan tint -->
+    <color name="nav_active">@color/brand_primary</color>
+    <color name="nav_inactive">@color/text_secondary</color>
+
+    <!-- Legacy / Compatibility Mappings -->
+    <color name="cyber_bg">@color/app_bg</color>
+    <color name="cyber_surface">@color/app_surface</color>
+    <color name="cyber_surface_variant">@color/app_surface_variant</color>
+    <color name="cyber_divider">@color/app_divider</color>
+    <color name="cyber_neon_cyan">@color/brand_primary</color>
+    <color name="cyber_neon_purple">@color/brand_secondary</color>
+    <color name="cyber_neon_pink">@color/brand_accent</color>
+    <color name="cyber_neon_green">@color/brand_success</color>
+    <color name="cyber_neon_yellow">@color/brand_warning</color>
+    <color name="cyber_neon_red">@color/brand_error</color>
+    
+    <!-- General Aliases -->
+    <color name="surface_variant">@color/app_surface_variant</color>
+    <color name="surface_background">@color/app_bg</color>
+    <color name="surface_card">@color/app_surface_variant</color>
+
+    <!-- Legacy / Missing UI Colors -->
+    <color name="auth_bg_start">#E6F0FA</color>
+    <color name="auth_bg_end">#FFFFFF</color>
+    <color name="dark_bg">@color/app_bg</color>
+    <color name="dark_surface">@color/app_surface</color>
+    <color name="cyber_black">#0A0B10</color>
+    <color name="dark_text_primary">@color/text_primary</color>
+    <color name="dark_text_secondary">@color/text_secondary</color>
+</resources>

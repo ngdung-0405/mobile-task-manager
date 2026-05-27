@@ -1,0 +1,18 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Dark Mode Specific Attributes -->
+    <style name="Base.Theme.MyApplication" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Main colors (semantic mapping from colors-night.xml automatically kicks in) -->
+        <item name="colorPrimary">@color/brand_primary</item>
+
+        <!-- Background and Surface -->
+        <item name="android:windowBackground">@color/app_bg</item>
+        
+        <!-- Status bar (Override for Dark Mode) -->
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        
+        <!-- Navigation Bar -->
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+    </style>
+</resources>

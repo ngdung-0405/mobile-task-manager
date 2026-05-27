@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_main"
+    app:startDestination="@id/nav_home">
+
+    <fragment
+        android:id="@+id/nav_home"
+        android:name="com.example.myapplication.ui.home.HomeFragment"
+        android:label="Home" />
+
+    <fragment
+        android:id="@+id/nav_inbox"
+        android:name="com.example.myapplication.ui.inbox.NotificationsFragment"
+        android:label="Thông báo" />
+
+    <fragment
+        android:id="@+id/nav_my_tasks"
+        android:name="com.example.myapplication.ui.mytasks.MyTasksFragment"
+        android:label="My Tasks" />
+
+    <fragment
+        android:id="@+id/nav_stats"
+        android:name="com.example.myapplication.ui.stats.StatsFragment"
+        android:label="@string/nav_stats" />
+    
+    <fragment
+        android:id="@+id/nav_projects"
+        android:name="com.example.myapplication.ui.projects.ProjectsFragment"
+        android:label="Projects" />
+</navigation>

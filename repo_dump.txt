@@ -1,0 +1,223 @@
+  1: package com.example.myapplication.data;
+  2: 
+  3: import androidx.annotation.NonNull;
+  4: 
+  5: import com.google.android.gms.tasks.Task;
+  6: import com.google.firebase.firestore.CollectionReference;
+  7: import com.google.firebase.firestore.DocumentReference;
+  8: import com.google.firebase.firestore.DocumentSnapshot;
+  9: import com.google.firebase.firestore.EventListener;
+ 10: import com.google.firebase.firestore.FirebaseFirestore;
+ 11: import com.google.firebase.firestore.ListenerRegistration;
+ 12: import com.google.firebase.firestore.Query;
+ 13: import com.google.firebase.firestore.QuerySnapshot;
+ 14: import com.google.firebase.firestore.SetOptions;
+ 15: import com.google.firebase.auth.FirebaseAuth;
+ 16: 
+ 17: import java.util.HashMap;
+ 18: import java.util.Map;
+ 19: 
+ 20: public class TasksRepository {
+ 21:     private static final String COLLECTION = "tasks";
+ 22: 
+ 23:     private final FirebaseFirestore db;
+ 24:     private final CollectionReference tasks;
+ 25: 
+ 26:     public TasksRepository() {
+ 27:         this(FirebaseFirestore.getInstance());
+ 28:     }
+ 29: 
+ 30:     public TasksRepository(FirebaseFirestore db) {
+ 31:         this.db = db;
+ 32:         this.tasks = db.collection(COLLECTION);
+ 33:     }
+ 34: 
+ 35:     @NonNull
+ 36:     public Query queryToday(long startOfDayMillis, long endOfDayMillis) {
+ 37:         return tasks
+ 38:                 .whereEqualTo("userId", getCurrentUserId())
+ 39:                 .whereGreaterThanOrEqualTo("startAt", startOfDayMillis)
+ 40:                 .whereLessThan("startAt", endOfDayMillis)
+ 41:                 .orderBy("startAt", Query.Direction.ASCENDING);
+ 42:     }
+ 43: 
+ 44:     @NonNull
+ 45:     public Query queryUpcoming(long nowMillis) {
+ 46:         return tasks
+ 47:                 .whereEqualTo("userId", getCurrentUserId())
+ 48:                 .whereGreaterThanOrEqualTo("startAt", nowMillis)
+ 49:                 .orderBy("startAt", Query.Direction.ASCENDING);
+ 50:     }
+ 51: 
+ 52:     @NonNull
+ 53:     public Query queryOverdue(long nowMillis) {
+ 54:         return tasks
+ 55:                 .whereEqualTo("userId", getCurrentUserId())
+ 56:                 .whereLessThan("endAt", nowMillis)
+ 57:                 .orderBy("endAt", Query.Direction.DESCENDING);
+ 58:     }
+ 59: 
+ 60:     @NonNull
+ 61:     public Query queryMyPriorities() {
+ 62:         return tasks
+ 63:                 .whereEqualTo("userId", getCurrentUserId())
+ 64:                 .whereEqualTo("isMyPriority", true);
+ 65:     }
+ 66: 
+ 67:     @NonNull
+ 68:     public Query queryAllTasks() {
+ 69:         return tasks
+ 70:                 .whereEqualTo("userId", getCurrentUserId())
+ 71:                 .orderBy("createdAt", Query.Direction.DESCENDING);
+ 72:     }
+ 73: 
+ 74:     @NonNull
+ 75:     public Query queryReminders() {
+ 76:         return tasks
+ 77:                 .whereEqualTo("userId", getCurrentUserId());
+ 78:     }
+ 79: 
+ 80:     public Task<DocumentReference> create(@NonNull TaskItem item) {
+ 81:         long now = System.currentTimeMillis();
+ 82:         item.createdAt = now;
+ 83:         item.updatedAt = now;
+ 84:         item.userId = getCurrentUserId();
+ 85:         return tasks.add(toMap(item));
+ 86:     }
+ 87: 
+ 88:     public Task<Void> update(@NonNull String id, @NonNull TaskItem item) {
+ 89:         long now = System.currentTimeMillis();
+ 90:         item.updatedAt = now;
+ 91:         return tasks.document(id).set(toMap(item));
+ 92:     }
+ 93: 
+ 94:     public Task<Void> delete(@NonNull String id) {
+ 95:         return tasks.document(id).delete();
+ 96:     }
+ 97: 
+ 98:     public Task<DocumentSnapshot> getById(@NonNull String id) {
+ 99:         return tasks.document(id).get();
+100:     }
+101: 
+102:     public void updateTaskStatus(String id, boolean completed) {
+103:         Map<String, Object> updates = new HashMap<>();
+104:         updates.put("completed", completed);
+105:         updates.put("completedAt", completed ? System.currentTimeMillis() : 0);
+106:         tasks.document(id).update(updates);
+107:     }
+108: 
+109:     public void updatePriorityStatus(String id, boolean isPriority) {
+110:         tasks.document(id).update("isMyPriority", isPriority);
+111:     }
+112: 
+113:     public void updateRemindedStatus(String id, boolean reminded) {
+114:         tasks.document(id).update("reminded", reminded);
+115:     }
+116: 
+117:     @NonNull
+118:     public Query queryTasksForSections(long dayStart) {
+119:         long dayEnd = dayStart + 24 * 60 * 60 * 1000L;
+120:         return tasks
+121:                 .whereEqualTo("userId", getCurrentUserId())
+122:                 .whereLessThan("endAt", dayEnd);
+123:     }
+124: 
+125:     public ListenerRegistration getTasksForSections(long dayStart, EventListener<QuerySnapshot> listener) {
+126:         return queryTasksForSections(dayStart).addSnapshotListener(listener);
+127:     }
+128: 
+129: 
+130:     @NonNull
+131:     public Query queryEarliestOverdueTask(long nowMillis) {
+132:         return tasks
+133:                 .whereEqualTo("userId", getCurrentUserId())
+134:                 .whereLessThan("endAt", nowMillis)
+135:                 .limit(50);
+136:     }
+137: 
+138:     public void cleanupOldTasks() {
+139:         long oneMonthAgo = System.currentTimeMillis() - (30L * 24 * 60 * 60 * 1000);
+140:         tasks.whereEqualTo("userId", getCurrentUserId())
+141:                 .whereEqualTo("completed", true)
+142:                 .whereLessThan("completedAt", oneMonthAgo)
+143:                 .get()
+144:                 .addOnSuccessListener(snap -> {
+145:                     for (com.google.firebase.firestore.DocumentSnapshot doc : snap.getDocuments()) {
+146:                         doc.getReference().delete();
+147:                     }
+148:                 });
+149:     }
+150: 
+151:     public ListenerRegistration getCounts(EventListener<Map<String, Integer>> listener) {
+152:         return tasks.whereEqualTo("userId", getCurrentUserId())
+153:                 .addSnapshotListener((snap, err) -> {
+154:                     if (err != null || snap == null) return;
+155:                     long now = System.currentTimeMillis();
+156:                     long start = startOfDayMillis(now);
+157:                     long end = start + 24 * 60 * 60 * 1000L;
+158:                     
+159:                     int today = 0, overdue = 0, upcoming = 0, priorities = 0, reminders = 0, doneToday = 0;
+160:                     for (com.google.firebase.firestore.DocumentSnapshot doc : snap.getDocuments()) {
+161:                         long sAt = doc.getLong("startAt") != null ? doc.getLong("startAt") : 0;
+162:                         long eAt = doc.getLong("endAt") != null ? doc.getLong("endAt") : 0;
+163:                         Boolean completed = doc.getBoolean("completed");
+164:                         boolean isDone = completed != null && completed;
+165:                         boolean isPri = doc.getBoolean("isMyPriority") != null && (boolean) doc.get("isMyPriority");
+166:                         long rBefore = doc.getLong("reminderBeforeMillis") != null ? doc.getLong("reminderBeforeMillis") : 0;
+167:                         long cAt = doc.getLong("createdAt") != null ? doc.getLong("createdAt") : 0;
+168:                         long compAt = doc.getLong("completedAt") != null ? doc.getLong("completedAt") : 0;
+169: 
+170:                         if (!isDone) {
+171:                             if (sAt >= start && sAt < end) today++;
+172:                             if (eAt < now) overdue++;
+173:                             if (sAt >= end) upcoming++;
+174:                             if (isPri) priorities++;
+175:                             if (rBefore > 0) reminders++;
+176:                         } else {
+177:                             if (compAt >= start && compAt < end) doneToday++;
+178:                         }
+179:                     }
+180:                     Map<String, Integer> counts = new HashMap<>();
+181:                     counts.put("Today", today);
+182:                     counts.put("Overdue", overdue);
+183:                     counts.put("Upcoming", upcoming);
+184:                     counts.put("My Priorities", priorities);
+185:                     counts.put("Reminders", reminders);
+186:                     counts.put("DoneToday", doneToday);
+187:                     listener.onEvent(counts, null);
+188:                 });
+189:     }
+190: 
+191:     private long startOfDayMillis(long millis) {
+192:         java.util.Calendar c = java.util.Calendar.getInstance();
+193:         c.setTimeInMillis(millis);
+194:         c.set(java.util.Calendar.HOUR_OF_DAY, 0);
+195:         c.set(java.util.Calendar.MINUTE, 0);
+196:         c.set(java.util.Calendar.SECOND, 0);
+197:         c.set(java.util.Calendar.MILLISECOND, 0);
+198:         return c.getTimeInMillis();
+199:     }
+200: 
+201:     private String getCurrentUserId() {
+202:         return FirebaseAuth.getInstance().getUid();
+203:     }
+204: 
+205:     private static Map<String, Object> toMap(@NonNull TaskItem item) {
+206:         Map<String, Object> m = new HashMap<>();
+207:         m.put("userId", item.userId);
+208:         m.put("title", item.title);
+209:         m.put("description", item.description);
+210:         m.put("startAt", item.startAt);
+211:         m.put("endAt", item.endAt);
+212:         m.put("priority", item.priority != null ? item.priority.name() : Priority.MEDIUM.name());
+213:         m.put("createdAt", item.createdAt);
+214:         m.put("updatedAt", item.updatedAt);
+215:         m.put("completed", item.completed);
+216:         m.put("isMyPriority", item.isMyPriority);
+217:         m.put("reminderBeforeMillis", item.reminderBeforeMillis);
+218:         m.put("reminded", item.reminded);
+219:         m.put("completedAt", item.completedAt);
+220:         return m;
+221:     }
+222: }
+223: 

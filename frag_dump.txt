@@ -1,0 +1,168 @@
+  1: package com.example.myapplication.ui.mytasks;
+  2: 
+  3: import android.os.Bundle;
+  4: import android.os.Handler;
+  5: import android.view.LayoutInflater;
+  6: import android.view.View;
+  7: import android.view.ViewGroup;
+  8: 
+  9: import androidx.annotation.NonNull;
+ 10: import androidx.annotation.Nullable;
+ 11: import androidx.core.content.ContextCompat;
+ 12: import androidx.fragment.app.Fragment;
+ 13: import androidx.navigation.Navigation;
+ 14: import androidx.recyclerview.widget.GridLayoutManager;
+ 15: import androidx.recyclerview.widget.RecyclerView;
+ 16: 
+ 17: import com.example.myapplication.R;
+ 18: import com.example.myapplication.data.TasksRepository;
+ 19: import com.example.myapplication.ui.calendar.CalendarActivity;
+ 20: import com.example.myapplication.ui.taskslist.TasksListActivity;
+ 21: import com.example.myapplication.ui.taskslist.TasksListMode;
+ 22: import com.google.firebase.firestore.ListenerRegistration;
+ 23: 
+ 24: import java.util.ArrayList;
+ 25: import java.util.Calendar;
+ 26: import java.util.List;
+ 27: import java.util.Map;
+ 28: 
+ 29: public class MyTasksFragment extends Fragment {
+ 30:     private final TasksRepository repo = new TasksRepository();
+ 31:     private final Handler handler = new Handler();
+ 32:     private @Nullable ListenerRegistration countsReg;
+ 33: 
+ 34:     private @Nullable MyTasksCardsAdapter adapter;
+ 35:     private @Nullable List<MyTasksCard> cards;
+ 36:     
+ 37:     private android.widget.ProgressBar overallProgress;
+ 38:     private android.widget.TextView tvOverallPercent;
+ 39:     private android.widget.TextView tvProgressSubtitle;
+ 40: 
+ 41:     @Nullable
+ 42:     @Override
+ 43:     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+ 44:                              @Nullable Bundle savedInstanceState) {
+ 45:         return inflater.inflate(R.layout.fragment_my_tasks, container, false);
+ 46:     }
+ 47: 
+ 48:     @Override
+ 49:     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+ 50:         overallProgress = view.findViewById(R.id.overall_progress_bar);
+ 51:         tvOverallPercent = view.findViewById(R.id.tv_overall_percent);
+ 52:         tvProgressSubtitle = view.findViewById(R.id.tv_progress_subtitle);
+ 53: 
+ 54:         RecyclerView rv = view.findViewById(R.id.cards);
+ 55:         rv.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+ 56: 
+ 57:         cards = new ArrayList<>();
+ 58:         cards.add(new MyTasksCard("Today", "0", R.drawable.ic_card_today, ContextCompat.getColor(requireContext(), R.color.accent_today)));
+ 59:         cards.add(new MyTasksCard("Overdue", "0", R.drawable.ic_card_overdue, ContextCompat.getColor(requireContext(), R.color.accent_overdue)));
+ 60:         cards.add(new MyTasksCard("Upcoming", "0", R.drawable.ic_card_upcoming, ContextCompat.getColor(requireContext(), R.color.accent_upcoming)));
+ 61:         cards.add(new MyTasksCard("My Priorities", "0", R.drawable.ic_card_priority, ContextCompat.getColor(requireContext(), R.color.accent_priorities)));
+ 62:         cards.add(new MyTasksCard("Reminders", "0", R.drawable.ic_card_reminders, ContextCompat.getColor(requireContext(), R.color.brand_orange)));
+ 63:         cards.add(new MyTasksCard("Comments", "0", R.drawable.ic_card_comments, ContextCompat.getColor(requireContext(), R.color.brand_blue)));
+ 64: 
+ 65:         adapter = new MyTasksCardsAdapter(cards, card -> {
+ 66:             if ("Today".equals(card.title)) {
+ 67:                 startActivity(TasksListActivity.newIntent(requireContext(), TasksListMode.TODAY));
+ 68:             } else if ("Overdue".equals(card.title)) {
+ 69:                 startActivity(TasksListActivity.newIntent(requireContext(), TasksListMode.OVERDUE));
+ 70:             } else if ("Upcoming".equals(card.title)) {
+ 71:                 startActivity(TasksListActivity.newIntent(requireContext(), TasksListMode.UPCOMING));
+ 72:             } else if ("My Priorities".equals(card.title)) {
+ 73:                 startActivity(TasksListActivity.newIntent(requireContext(), TasksListMode.PRIORITIES));
+ 74:             } else if ("Reminders".equals(card.title)) {
+ 75:                 startActivity(TasksListActivity.newIntent(requireContext(), TasksListMode.REMINDERS));
+ 76:             }
+ 77: 
+ 78:         });
+ 79:         rv.setAdapter(adapter);
+ 80:     }
+ 81: 
+ 82:     @Override
+ 83:     public void onStart() {
+ 84:         super.onStart();
+ 85:         startCountListeners();
+ 86:     }
+ 87: 
+ 88:     @Override
+ 89:     public void onStop() {
+ 90:         super.onStop();
+ 91:         stopCountListeners();
+ 92:     }
+ 93: 
+ 94:     private void startCountListeners() {
+ 95:         stopCountListeners();
+ 96:         countsReg = repo.getCounts((counts, err) -> {
+ 97:             if (err != null || counts == null) return;
+ 98:             int total = 0;
+ 99:             int done = 0;
+100:             // Note: Today counts in repository only count non-completed.
+101:             // But we need total tasks. Let's rely on the counts map names.
+102:             
+103:             for (Map.Entry<String, Integer> entry : counts.entrySet()) {
+104:                 setCount(entry.getKey(), entry.getValue());
+105:             }
+106:             
+107:             updateOverallProgress(counts);
+108:         });
+109:     }
+110: 
+111:     private void updateOverallProgress(Map<String, Integer> counts) {
+112:         Integer todayRemaining = counts.get("Today");
+113:         Integer todayDone = counts.get("DoneToday");
+114:         
+115:         if (todayRemaining == null) todayRemaining = 0;
+116:         if (todayDone == null) todayDone = 0;
+117:         
+118:         int total = todayRemaining + todayDone;
+119:         int percent = 0;
+120:         if (total > 0) {
+121:             percent = (todayDone * 100) / total;
+122:         }
+123:         
+124:         overallProgress.setProgress(percent);
+125:         tvOverallPercent.setText(percent + "%");
+126:         
+127:         String subtitle;
+128:         if (total == 0) {
+129:             subtitle = "No tasks for today. Relax!";
+130:         } else if (percent == 0) {
+131:             subtitle = "Let's start your first task!";
+132:         } else if (percent < 50) {
+133:             subtitle = "Good start! Keep going.";
+134:         } else if (percent < 100) {
+135:             subtitle = "Almost there! You're doing great.";
+136:         } else {
+137:             subtitle = "Fantastic! All tasks completed.";
+138:         }
+139:         tvProgressSubtitle.setText(subtitle);
+140:     }
+141: 
+142:     private void stopCountListeners() {
+143:         if (countsReg != null) {
+144:             countsReg.remove();
+145:             countsReg = null;
+146:         }
+147:     }
+148: 
+149:     private void setCount(String title, int count) {
+150:         if (cards == null || adapter == null) return;
+151:         for (MyTasksCard c : cards) {
+152:             if (title.equals(c.title)) {
+153:                 c.count = String.valueOf(count);
+154:                 adapter.notifyDataSetChanged();
+155:                 return;
+156:             }
+157:         }
+158:     }
+159: 
+160:     private long startOfDayMillis() {
+161:         Calendar c = Calendar.getInstance();
+162:         c.set(Calendar.HOUR_OF_DAY, 0);
+163:         c.set(Calendar.MINUTE, 0);
+164:         c.set(Calendar.SECOND, 0);
+165:         c.set(Calendar.MILLISECOND, 0);
+166:         return c.getTimeInMillis();
+167:     }
+168: }

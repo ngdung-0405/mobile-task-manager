@@ -1,0 +1,222 @@
+BẢNG PHÂN CÔNG NHIÊM VỤ - Nhóm 4
+Chủ đề 07 - Ứng dụng theo dõi và quản lý công việc: Tạo lịch trình làm việc, nhắc nhở deadline và quản lý dự án nhóm.
+Thành viên
+Phụ trách chính
+Công việc cụ thể
+Nguyễn Hán Trường Giang - B22DCAT099
+Lập lịch & kế hoạch công việc
+- Phân tích yêu cầu chức năng lập kế hoạch ngày/tuần/tháng- Thiết kế giao diện lịch làm việc- Xây dựng chức năng thêm, sửa, xóa công việc- Kiểm thử và viết tài liệu phần lập lịch
+Nguyễn Đăng Dũng - B22DCAT051
+Nhắc nhở & theo dõi tiến độ
+- Phân tích chức năng nhắc deadline- Cài đặt thông báo tự động- Cho phép tùy chỉnh thời gian nhắc nhở- Hiển thị tiến độ công việc bằng thanh tiến trình/biểu đồ
+Phạm Văn Quyết - B22DCAT243
+Quản lý dự án nhóm & phân công nhiệm vụ
+- Thiết kế chức năng tạo dự án nhóm- Phân công nhiệm vụ cho thành viên- Theo dõi trạng thái công việc của từng người- Tích hợp trao đổi nhóm (chat/bình luận cơ bản)
+Trịnh Ngọc Anh - B22DCAT023
+Tích hợp hệ thống & báo cáo
+- Thiết kế cơ sở dữ liệu ứng dụng- Tích hợp lịch cá nhân (Google Calendar/Outlook – mô phỏng nếu cần)- Tổng hợp dữ liệu tiến độ & tài nguyên- Viết báo cáo tổng kết và demo ứng dụng
+1. Mô tả tổng quan Bài tập lớn 
+Bài tập lớn của học phần Lập trình Thiết bị Di động nhằm xây dựng Ứng dụng theo dõi và quản lý công việc, hỗ trợ người dùng lập kế hoạch làm việc cá nhân và làm việc nhóm một cách hiệu quả. Ứng dụng cho phép người dùng tạo lịch trình, quản lý nhiệm vụ, theo dõi tiến độ công việc, nhận thông báo nhắc nhở deadline và hỗ trợ phối hợp trong các dự án nhóm.
+Hệ thống hướng tới việc nâng cao hiệu suất làm việc, hạn chế quên deadline và giúp người quản lý theo dõi tổng thể tiến độ của cá nhân và nhóm.
+2. Lập lịch & kế hoạch công việc
+Các chức năng cơ bản
+Tạo và quản lý kế hoạch làm việc cá nhân
+Hệ thống cho phép người dùng tạo mới các công việc để lập kế hoạch làm việc theo từng mốc thời gian cụ thể. Khi tạo một công việc, người dùng có thể nhập đầy đủ thông tin như:
+Tiêu đề công việc.
+Mô tả chi tiết nội dung cần thực hiện.
+Ngày bắt đầu và thời điểm kết thúc.
+Mức độ ưu tiên của công việc.
+Chức năng này giúp người dùng chủ động sắp xếp các hoạt động trong ngày, tuần hoặc tháng một cách khoa học.
+Tổ chức kế hoạch theo mốc thời gian
+Sau khi các công việc được tạo, hệ thống sẽ tự động sắp xếp chúng theo trục thời gian dựa trên ngày và giờ đã khai báo. Việc tổ chức này cho phép người dùng quản lý lịch trình ở nhiều mức độ:
+Ở mức ngày, người dùng có thể xem chính xác trong một ngày mình có những công việc nào, diễn ra vào khung giờ nào.
+Ở mức tuần, người dùng có thể quan sát sự phân bố công việc trong nhiều ngày liên tiếp, từ đó điều chỉnh nếu một ngày bị quá tải.
+Ở mức tháng, người dùng có cái nhìn tổng quát về các mốc thời gian bận rộn và các khoảng trống trong lịch.
+Cơ chế tổ chức theo thời gian giúp chuyển dữ liệu thô thành một lịch trình có cấu trúc và dễ theo dõi.
+Hiển thị lịch dưới dạng trực quan
+Để người dùng có thể tương tác dễ dàng với dữ liệu kế hoạch, hệ thống cung cấp giao diện lịch trực quan. Thay vì hiển thị danh sách dài các công việc, hệ thống sử dụng mô hình lịch quen thuộc với người dùng.
+Ở chế độ lịch tháng, toàn bộ các ngày trong tháng được hiển thị theo dạng lưới. Những ngày có công việc sẽ được đánh dấu bằng màu sắc hoặc biểu tượng. Điều này giúp người dùng chỉ cần nhìn nhanh là có thể biết ngày nào có nhiều hoạt động.
+Khi người dùng chọn một ngày cụ thể, hệ thống chuyển sang dạng danh sách chi tiết của ngày đó. Các công việc được hiển thị theo thứ tự thời gian bắt đầu, giúp người dùng nắm được trình tự thực hiện trong ngày. Sự kết hợp giữa tổng quan và chi tiết làm tăng khả năng quản lý thời gian hiệu quả.
+Chỉnh sửa kế hoạch
+Trong thực tế, lịch làm việc thường xuyên thay đổi. Do đó, hệ thống cho phép người dùng cập nhật lại các thông tin của công việc đã tạo. Người dùng có thể thay đổi thời gian, nội dung hoặc phân loại công việc.
+Khi một công việc được chỉnh sửa, hệ thống sẽ cập nhật lại dữ liệu trong cơ sở dữ liệu và đồng thời điều chỉnh lại vị trí hiển thị của công việc trên lịch. Ví dụ, nếu thay đổi ngày thực hiện, công việc sẽ được chuyển sang ngày mới trên giao diện lịch. Điều này đảm bảo dữ liệu và giao diện luôn đồng nhất.
+Xóa kế hoạch
+Hệ thống hỗ trợ xóa bỏ các công việc không còn cần thiết. Sau khi người dùng xác nhận thao tác xóa, dữ liệu công việc sẽ bị loại khỏi cơ sở dữ liệu và không còn xuất hiện trên lịch.
+Chức năng này giúp người dùng duy trì một lịch trình gọn gàng, tránh tình trạng lưu trữ các kế hoạch cũ không còn giá trị sử dụng.
+Actor
+Actor
+Mô tả
+Người dùng
+Là người trực tiếp sử dụng ứng dụng để tạo lập kế hoạch, xem lịch, chỉnh sửa hoặc xóa các công việc đã tạo.
+Hệ thống
+Thực hiện lưu trữ dữ liệu, xử lý sắp xếp công việc theo thời gian và hiển thị thông tin lên giao diện lịch.
+Công nghệ sử dụng
+Thành phần
+Công nghệ
+Ngôn ngữ
+Java
+IDE
+Android Studio
+Cơ sở dữ liệu
+SQLite
+API bên ngoài
+API
+Mục đích
+Google Calendar API
+Hỗ trợ đồng bộ dữ liệu lịch giữa ứng dụng và tài khoản Google của người dùng
+Google Sign-In API
+Xác thực người dùng và liên kết tài khoản
+3. Nhắc nhở & theo dõi tiến độ
+1. Mô tả chức năng nhắc nhở và theo dõi tiến độ
+Chức năng Nhắc nhở deadline và Theo dõi tiến độ đảm bảo người dùng nhận được thông báo đúng thời điểm cho nhiệm vụ, đồng thời theo dõi trực quan tiến độ thực hiện để giảm trễ hạn và nâng cao hiệu quả làm việc nhóm.
+Lưu dữ liệu local bằng Room, lập lịch bằng , hiển thị thông báo, và hiển thị tiến độ bằng thanh tiến trình/biểu đồ đơn giản.
+2. Các chức năng chi tiết Nhắc nhở và theo dõi deadline
+1. Nhắc nhở deadline
++ Tạo và lưu nhắc:
+Form tạo task gồm Tiêu đề, Mô tả, Deadline , checkbox Bật nhắc, lựa chọn mốc nhắc 1 ngày trước, 1 giờ trước (có thể chọn cả hai).
+Lưu nhiệm vụ và lời nhắc vào cơ sở dữ liệu local (Room/SQLite).
++ Lập lịch nhắc :
+Dùng chức năng “Quản lý công việc” để lên lịch “Yêu cầu công việc một lần” theo thời gian thực.
+Chức năng “Quản lý công việc” đảm bảo thực thi ngay cả khi app bị đóng hoặc thiết bị khởi động lại.
++ Hiển thị thông báo:
+Thông báo gồm tiêu đề, nội dung tóm tắt và các hành động: Mở chi tiết, Snooze (tạm hoãn), Đánh dấu hoàn thành.
++ Quản lý nhắc cơ bản
+Sửa deadline: hủy job cũ và tạo job mới.
+Xóa Nhiệm vụ: hủy thông báo liên quan.
+Sau khi gửi, cập nhật xác nhận để tránh gửi trùng.
+Hỗ trợ tạm hoãn: cập nhật xác nhận và lên lịch lại.
+2. Theo dõi tiến độ
++ Trạng thái nhiệm vụ 
+Hai trạng thái:  Đang thực hiện, Đã hoàn thành.
+Thành viên cập nhật trạng thái khi bắt đầu/hoàn thành nhiệm vụ.
++ Hiển thị tiến độ
+Thanh tiến trình cho từng nhiệm vụ (phần trăm hoàn thành hoặc thời gian còn lại).
+Tổng quan dự án: biểu đồ thanh đơn giản hiển thị tỷ lệ hoàn thành tổng thể.
++ Cảnh báo tiến độ
+Kết hợp với nhắc deadline để cảnh báo khi nhiệm vụ sắp trễ hoặc đã trễ.
++ Lịch sử thay đổi
+Lưu lịch sử trạng thái để phục vụ kiểm tra và báo cáo.
+3.Actors (Vai trò liên quan)
+Người dùng (User): tạo/sửa/xóa task; bật/tắt nhắc; cập nhật trạng thái; tương tác thông báo (Mở/tạm hoãn/ hoàn thành).
+Ứng dụng di động (Mobile App): lưu dữ liệu , lập lịch , hiển thị thông báo, cập nhật tiến độ.
+4. Quản lý dự án nhóm & phân công nhiệm vụ
+1. Mô tả chức năng Quản lý dự án nhóm
+Chức năng Quản lý dự án nhóm cho phép người dùng tạo, tổ chức và theo dõi các dự án làm việc nhóm một cách hiệu quả. Hệ thống hỗ trợ phân công nhiệm vụ, theo dõi tiến độ, tương tác giữa các thành viên và quản lý tài nguyên của dự án, giúp đảm bảo dự án được hoàn thành đúng thời hạn và đạt mục tiêu đề ra
+2. Các chức năng cơ bản
+2.1. Tạo và quản lý dự án
++ Tạo dự án mới với các thông tin: tên dự án, mô tả, thời gian bắt đầu – kết thúc
++ Chỉnh sửa, cập nhật hoặc kết thúc dự án
++ Phân quyền trong dự án: trưởng nhóm, thành viên
+2.2. Phân công nhiệm vụ
++ Trưởng nhóm tạo nhiệm vụ và giao cho từng thành viên
++ Mỗi nhiệm vụ có: mô tả, người thực hiện, deadline, mức độ ưu tiên
++ Cho phép một nhiệm vụ có nhiều người tham gia
+2.3. Theo dõi tiến độ dự án
++ Hiện thị trạng thái nhiệm vụ: chưa làm – đang làm – hoàn thành
++ Theo dõi tiến độ tổng thể của dự án bằng biểu đồ hoặc thanh tiến trình
++ Cảnh báo khi nhiệm vụ sắp trễ hạn
+2.4. Tương tác nhóm
++ Chat nhóm theo từng dự án
++ Bình luận trực tiếp trong từng nhiệm vụ
++ Chia sẻ tài liệu, file liên quan đến dự án
+2.5. Quản lý nguồn lực
++ Theo dõi khối lượng công việc của từng thành viên
++ Đánh giá mức độ đóng góp của từng cá nhân trong dự án
++ Hỗ trợ trưởng nhóm phân bổ công việc hợp lý
+2.6. Thông báo và nhắc việc
++ Gửi thông báo khi có nhiệm vụ mới
++ Nhắc deadline sắp đến hạn
++ Cảnh báo nhiệm vụ trễ hạn
+2.7. Quản lý thành viên
++ Thêm hoặc xóa thành viên khỏi dự án
++ Phân quyền: trưởng nhóm, thành viên
++ Xem danh sách và vai trò của các thành viên
+3. Các Actors của hệ thống
+3.1. Trưởng nhóm (Project Manager)
+Mô tả: Trưởng nhóm là người chịu trách nhiệm chính trong việc quản lý và điều phối toàn bộ dự án nhóm trên hệ thống. Actor này có toàn quyền đối với dự án do mình tạo ra.
+Nhiệm vụ:
++ Lập kế hoạch và tổ chức dự án nhóm
++ Phân công công việc cho các thành viên
++ Theo dõi và kiểm soát tiến độ thực hiện dự án
+Chức năng:
++ Quản lý dự án
++ Quản lý thành viên 
++ Tạo và phân công nhiệm vụ cho từng thành viên
++ Thiết lập deadline, mức độ ưu tiên cho nhiệm vụ
++ Theo dõi trạng thái nhiệm vụ và tiến độ tổng thể dự án
++ Nhận thông báo khi nhiệm vụ trễ hạn hoặc sắp đến deadline
++ Trao đổi với các thành viên thông qua chat nhóm và bình luận
+3.2. Thành viên nhóm
+Mô tả: Thành viên nhóm là người tham gia thực hiện các nhiệm vụ được phân công trong dự án. Actor này đóng vai trò trực tiếp hoàn thành công việc.
+Nhiệm vụ:
++ Thực hiện các nhiệm vụ được giao đúng thời hạn
++ Cập nhật tiến độ công việc 
++ Phối hợp, trao đổi với các thành viên khác trong nhóm
+Chức năng:
++ Xem thông tin dự án và các nhiệm vụ được giao
++ Cập nhật trạng thái nhiệm vụ (chưa làm, đang làm, hoàn thành)
++ Bình luận, trao đổi trong từng nhiệm vụ
++ Tham gia chat nhóm của dự án
++ Nhận thông báo nhắc deadline từ hệ thống
++ Tải lên và chia sẻ tài liệu liên quan đến nhiệm vụ
+3.3. Hệ thống 
+Mô tả: Hệ thống là actor tự động, đóng vai trò hỗ trợ quản lý, lưu trữ và xử lý dữ liệu của dự án nhóm, đảm bảo hoạt động ổn định và chính xác
+Nhiệm vụ:
++ Quản lý dữ liệu dự án, nhiệm vụ và người dùng
++ Hỗ trợ tương tác giữa các thành viên trong nhóm
++ Tự động hóa các chức năng nhắc nhở và thống kê
+Chức năng:
++ Lưu trữ và đồng bộ dữ liệu dự án theo thời gian thực
++ Tự động gửi thông báo khi nhiệm vụ sắp đến hạn hoặc trễ hạn
++ Tổng hợp tiến độ dự án và hiển thị biểu đồ thống kê
++ Ghi nhận lịch sử hoạt động của các thành viên
+5. Tích hợp hệ thống & báo cáo
+1. Vai trò và phạm vi thực hiện
+Trong bài tập lớn này, thành viên phụ trách Tích hợp hệ thống & báo cáo chịu trách nhiệm kết nối các thành phần chức năng của ứng dụng thành một hệ thống hoàn chỉnh, đảm bảo dữ liệu được đồng bộ, các chức năng hoạt động thống nhất, đồng thời tổng hợp kết quả và xây dựng báo cáo tổng kết cho toàn bộ ứng dụng.
+Phạm vi công việc bao gồm:
+Thiết kế cơ sở dữ liệu cho ứng dụng
+Tích hợp lịch cá nhân (Google Calendar/Outlook – ở mức mô phỏng)
+Tổng hợp dữ liệu tiến độ và tài nguyên
+Viết báo cáo tổng kết và hỗ trợ demo ứng dụng
+2. Thiết kế và tích hợp cơ sở dữ liệu
+2.1. Mục tiêu thiết kế
+Cơ sở dữ liệu được thiết kế nhằm:
+Lưu trữ thông tin người dùng, công việc và dự án
+Hỗ trợ truy xuất nhanh và đồng bộ dữ liệu
+Dễ dàng mở rộng trong tương lai
+2.2. Các bảng dữ liệu chính
+Hệ thống sử dụng các bảng dữ liệu cơ bản sau:
+User
+Task
+Project
+Project_Task
+Dữ liệu được lưu trữ bằng Room Database (SQLite) hoặc Firebase Firestore, đảm bảo khả năng hoạt động cả khi offline và online.
+3. Tích hợp lịch cá nhân
+3.1. Mục tiêu tích hợp
+Chức năng tích hợp lịch cá nhân giúp người dùng:
+Đồng bộ công việc trên ứng dụng với lịch cá nhân
+Tránh trùng lịch và bỏ sót công việc quan trọng
+3.2. Hình thức triển khai
+Ứng dụng hỗ trợ tích hợp Google Calendar API ở mức cơ bản:
+Tạo sự kiện từ công việc trong ứng dụng
+Hiển thị công việc từ lịch Google
+Trong phạm vi bài tập lớn, chức năng được mô phỏng nhằm minh họa khả năng tích hợp API bên ngoài.
+4. Tổng hợp dữ liệu tiến độ và tài nguyên
+4.1. Tổng hợp tiến độ công việc
+Hệ thống tự động thu thập và tổng hợp:
+Số lượng công việc đã hoàn thành
+Số lượng công việc đang thực hiện
+Số lượng công việc quá hạn
+Dữ liệu được hiển thị dưới dạng:
+Thanh tiến trình (Progress Bar)
+Thống kê tổng quan theo cá nhân và dự án
+4.2. Quản lý tài nguyên dự án
+Theo dõi số lượng thành viên tham gia dự án
+Thống kê khối lượng công việc của từng thành viên
+Hỗ trợ đánh giá mức độ phân bổ công việc trong nhóm
+5. Hỗ trợ các chức năng thông minh
+Trong phạm vi tích hợp hệ thống, các chức năng AI được triển khai ở mức hỗ trợ:
+Phân tích deadline và trạng thái công việc
+Đưa ra cảnh báo khi tiến độ chậm so với kế hoạch
+Gợi ý điều chỉnh thời gian hoặc phân bổ lại công việc
+Các chức năng này được xây dựng dựa trên luật đơn giản (rule-based) nhằm đảm bảo tính khả thi trong thời gian thực hiện bài tập lớn.

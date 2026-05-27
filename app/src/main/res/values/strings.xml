@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quản lý công việc</string>
+
+    <!-- General -->
+    <string name="action_save">Lưu</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_accept">Chấp nhận</string>
+    <string name="action_decline">Từ chối</string>
+    <string name="action_search">Tìm kiếm công việc...</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_back">Trở lại</string>
+    <string name="progress_daily_goal">Mục tiêu hằng ngày</string>
+    <string name="progress_subtitle">Hoàn thành để thăng tiến!</string>
+
+    <string name="home_replies">Phản hồi</string>
+    <string name="home_assigned">Được giao</string>
+    <string name="home_activity">Hoạt động</string>
+    <string name="home_recents">Gần đây</string>
+    <string name="home_favorites">Yêu thích</string>
+    <string name="home_favorites_desc">Truy cập nhanh các mục quan trọng...</string>
+    <string name="home_channels">Kênh làm việc</string>
+    <string name="home_direct_messages">Tin nhắn trực tiếp</string>
+    <string name="home_status_new">%s mới</string>
+    <string name="home_status_comments">%s bình luận</string>
+    <string name="home_workspace_title">Không gian làm việc của %s</string>
+
+    <!-- Auth / Login / Register -->
+    <string name="auth_welcome_back">Chào mừng trở lại</string>
+    <string name="auth_sign_in_subtitle">Đăng nhập vào hệ thống quản lý</string>
+    <string name="auth_email_hint">Địa chỉ Email</string>
+    <string name="auth_password_hint">Mật khẩu bảo mật</string>
+    <string name="auth_login_btn">Khởi động hệ thống</string>
+    <string name="auth_register_link">Chưa có quyền truy cập? Đăng ký ngay</string>
+
+    <string name="auth_create_account">Tạo danh tính mới</string>
+    <string name="auth_register_subtitle">Tham gia mạng lưới quản lý</string>
+    <string name="auth_name_hint">Tên định danh</string>
+    <string name="auth_confirm_password_hint">Xác nhận mật khẩu</string>
+    <string name="auth_register_btn">Đăng ký hệ thống</string>
+    <string name="auth_login_link">Đã có danh tính? Đăng nhập ngay</string>
+
+    <!-- Dashboard / Navigation -->
+    <string name="nav_home">Tổng quan</string>
+    <string name="nav_my_tasks">Nhiệm vụ</string>
+    <string name="nav_inbox">Hộp thư</string>
+    <string name="nav_stats">Thống kê</string>
+    <string name="nav_projects">Dự án</string>
+    
+    <string name="stats_title">Trung tâm Hiệu năng</string>
+    <string name="stats_efficiency">Chỉ số tập trung</string>
+    <string name="stats_weekly">Nhịp độ làm việc</string>
+    <string name="stats_priority">Phân bổ chiến lược</string>
+
+    <!-- My Tasks / Dashboard specific -->
+    <string name="home_greeting">Xin chào, %s</string>
+    <string name="my_tasks">Nhiệm vụ cá nhân</string>
+    <string name="my_priorities">Ưu tiên hàng đầu</string>
+    <string name="tasks_overdue">Quá hạn</string>
+    <string name="tasks_today">Trong ngày</string>
+    <string name="tasks_next">Sắp diễn ra</string>
+    <string name="tasks_completed">Đã hoàn thành</string>
+
+    <string name="empty_tasks">Không có nhiệm vụ nào trong danh sách</string>
+
+    <!-- Profile Bottom Sheet -->
+    <string name="profile_title">Thông tin người dùng</string>
+    <string name="profile_set_status">Cập nhật trạng thái</string>
+    <string name="profile_edit">Chỉnh sửa thông tin</string>
+    <string name="profile_ai_standup">Báo cáo bằng AI</string>
+    <string name="profile_my_calendar">Lịch trình cá nhân</string>
+    <string name="profile_mute_notifications">Tắt thông báo hệ thống</string>
+    <string name="profile_settings">Cấu hình</string>
+    <string name="profile_theme_toggle">Giao diện (Sáng/Tối)</string>
+    <string name="profile_notification_settings">Cài đặt thông báo</string>
+    <string name="profile_invite_users">Mời cộng tác viên</string>
+    <string name="profile_help">Trợ giúp &amp; Hỗ trợ kỹ thuật</string>
+    <string name="profile_general_info">Thông tin chung</string>
+    <string name="profile_status_online">Đang trực tuyến</string>
+    <string name="profile_logout">Ngắt kết nối (Đăng xuất)</string>
+    <string name="profile_edit_dialog_title">Cập nhật hồ sơ</string>
+    <string name="profile_edit_name_hint">Họ và tên định danh</string>
+    <string name="profile_edit_status_hint">Trạng thái (ví dụ: Đang bận...)</string>
+    <string name="profile_change_photo">Chọn ảnh mới</string>
+    <string name="profile_save_btn">Cập nhật thay đổi</string>
+    <string name="profile_edit_username_hint">Tên người dùng (Username)</string>
+    <string name="profile_edit_bio_hint">Giới thiệu bản thân (Bio)</string>
+    <string name="profile_edit_phone_hint">Số điện thoại</string>
+    <string name="profile_edit_email_label">Địa chỉ Email (Chỉ xem)</string>
+    <string name="msg_update_profile_success">Hồ sơ đã được cập nhật!</string>
+    <string name="msg_uploading_photo">Đang tải ảnh lên hệ thống...</string>
+
+    <!-- Task Editor -->
+    <string name="task_editor_title">Tạo nhiệm vụ</string>
+    <string name="task_title_hint">Tên nhiệm vụ...</string>
+    <string name="task_desc_hint">Chi tiết nhiệm vụ...</string>
+    <string name="task_priority">Mức độ ưu tiên</string>
+    <string name="task_priority_high">Khẩn cấp</string>
+    <string name="task_priority_medium">Trung bình</string>
+    <string name="task_priority_low">Bình thường</string>
+    <string name="task_schedule">Lịch trình</string>
+    <string name="task_date_hint">Chọn ngày thực hiện</string>
+    <string name="task_time_hint">Chọn thời gian</string>
+    <string name="task_create_btn">Khởi tạo nhiệm vụ</string>
+    <string name="task_edit_title">Cập nhật nhiệm vụ</string>
+    <string name="task_assign_to">Chỉ định cho</string>
+    <string name="task_select_member">Chọn người thực hiện</string>
+    <string name="task_start">Thời điểm bắt đầu</string>
+    <string name="task_end">Thời điểm kết thúc</string>
+    <string name="task_reminder_before">Báo trước khi tới hạn</string>
+    <string name="task_1h">60 Phút</string>
+    <string name="task_1d">1 Ngày</string>
+    <string name="task_1w">1 Tuần</string>
+    <string name="task_custom">Tùy chỉnh thời gian</string>
+    <string name="task_pick_time">Chọn giờ cụ thể</string>
+    <string name="task_save">Lưu thay đổi</string>
+    <string name="task_delete">Hủy bỏ nhiệm vụ</string>
+    <string name="task_waiting">Đang chờ xử lý</string>
+
+    <!-- Auth Messages -->
+    <string name="err_email_required">Dữ liệu Email không thể bỏ trống</string>
+    <string name="err_password_required">Mật khẩu là bắt buộc</string>
+    <string name="err_name_required">Tên không thể bỏ trống</string>
+    <string name="err_password_too_short">Mật khẩu quá ngắn (tối thiểu 6 ký tự)</string>
+    <string name="msg_login_success">Kết nối hệ thống thành công</string>
+    <string name="msg_register_success">Đăng ký danh tính thành công</string>
+    <string name="msg_auth_failed">Lỗi truy cập hệ thống: %s</string>
+    <string name="msg_profile_update_failed">Không thể cập nhật hồ sơ: %s</string>
+    <string name="msg_save_user_failed">Lỗi lưu trữ dữ liệu người dùng: %s</string>
+
+    <!-- Task Editor Messages -->
+    <string name="msg_read_only_mode">Chỉ xem: Bạn không có quyền quản trị để sửa đổi</string>
+    <string name="msg_loading_members">Đang truy xuất danh sách thành viên...</string>
+    <string name="msg_assign_to_dialog">Chỉ định người thực hiện</string>
+    <string name="msg_done">Hoàn tất</string>
+    <string name="msg_reminder_before_deadline">Hệ thống: %s trước hạn chót</string>
+    <string name="msg_reminder_at">Hệ thống: Thông báo vào %s</string>
+    <string name="msg_no_custom_reminder">Chưa thiết lập nhắc nhở tùy chỉnh</string>
+    <string name="msg_pick_date_time">Thiết lập Ngày &amp; Giờ</string>
+    <string name="msg_reminder_error_deadline">Nhắc nhở phải diễn ra trước hạn chót</string>
+    <string name="msg_select_date">Chọn ngày cụ thể</string>
+    <string name="msg_select_time">Chọn giờ cụ thể</string>
+    <string name="msg_title_required">Tiêu đề không thể bỏ trống</string>
+    <string name="msg_created">Nhiệm vụ đã được khởi tạo</string>
+    <string name="msg_saved">Đã cập nhật dữ liệu</string>
+    <string name="msg_deleted">Nhiệm vụ đã bị xóa khỏi hệ thống</string>
+    <string name="task_details_title">Thông tin chi tiết nhiệm vụ</string>
+    <string name="select_assignees">Chọn người tham gia</string>
+    <string name="members_assigned_count">%d người được chỉ định</string>
+
+    <!-- Invite Members -->
+    <string name="invite_title">Mời cộng tác viên</string>
+    <string name="invite_hint">Nhập địa chỉ Email...</string>
+    <string name="invite_btn">Gửi lời mời</string>
+    <string name="msg_cannot_invite_self">Không thể mời chính tài khoản của bạn</string>
+    <string name="msg_user_not_found">Không tìm thấy tài khoản với email này</string>
+    <string name="msg_invite_sent">Đã gửi yêu cầu kết nối tới %s</string>
+    <string name="msg_invite_failed">Gửi lời mời thất bại: %s</string>
+    <string name="msg_search_error">Lỗi truy vấn người dùng: %s</string>
+    <string name="invite_fallback_name">Người dùng vô danh</string>
+
+    <!-- Projects -->
+    <string name="role_leader">Trưởng nhóm</string>
+    <string name="role_member">Thành viên</string>
+    <string name="project_members_count">%d thành viên tham gia</string>
+    <string name="project_no_desc">Không có dữ liệu mô tả dự án</string>
+
+    <string name="projects_title">Dự án mới</string>
+    <string name="project_create_btn">Dự án mới</string>
+    <string name="empty_projects_msg">Bạn chưa tham gia mạng lưới nào.\nNhấn + để khởi tạo.</string>
+    <string name="inbox_title">Trung tâm thông báo</string>
+    <string name="empty_inbox_msg">Hệ thống chưa có tin nhắn mới.</string>
+    <string name="invitation_message">đã mời bạn tham gia vào nhóm công tác</string>
+    <string name="btn_accept">Chấp thuận</string>
+    <string name="btn_decline">Từ chối</string>
+
+    <!-- Comments -->
+    <string name="discussion_title">Luồng thảo luận</string>
+    <string name="uploading_msg">Đang truyền tải tệp lên hệ thống...</string>
+    <string name="comment_hint">Nhập nội dung thảo luận...</string>
+
+    <string name="task_reminders">Trung tâm nhắc nhở</string>
+    <string name="task_comments">Ý kiến thảo luận</string>
+    <string name="ai_planner">Phân tích ý tưởng</string>
+
+    <!-- MyTasks Subtitles -->
+    <string name="msg_no_tasks_today">Trạng thái: Trống nhiệm vụ. Hệ thống tạm nghỉ!</string>
+    <string name="msg_first_task">Khởi tác nhiệm vụ đầu tiên của bạn ngay!</string>
+    <string name="msg_keep_going">Tiến độ tốt! Hãy tiếp tục duy trì.</string>
+    <string name="msg_almost_there">Sắp hoàn tất! Bạn đang làm rất tốt.</string>
+    <string name="msg_all_done">Tuyệt vời! Hệ thống đã xử lý tất cả nhiệm vụ.</string>
+
+    <string name="task_label_priority">Độ ưu tiên hệ thống</string>
+    <string name="task_priority_low_short">Thấp</string>
+    <string name="task_priority_medium_short">Vừa</string>
+    <string name="task_priority_high_short">Cao</string>
+    <string name="task_reminder_summary">Thông báo: %s trước hạn chót</string>
+
+    <string name="greeting_morning">Chào buổi sáng,</string>
+    <string name="greeting_afternoon">Chào buổi chiều,</string>
+    <string name="greeting_evening">Chào buổi tối,</string>
+    <string name="msg_error_loading_comments">Lỗi tải bình luận (vui lòng kiểm tra kết nối)</string>
+    <string name="msg_file_too_large">Tệp quá lớn (> 10MB)</string>
+    <string name="msg_failed_process_image">Không thể xử lý hình ảnh</string>
+    <string name="msg_image_too_large_after_compression">Hình ảnh vẫn quá lớn sau khi nén</string>
+    <string name="msg_failed_to_post">Gửi thất bại: %s</string>
+    <string name="msg_cannot_open_file">Không thể mở tệp tin</string>
+    <string name="msg_cannot_preview_image">Không thể xem bản xem trước</string>
+    <string name="msg_project_name_required">Tên dự án là bắt buộc</string>
+    <string name="msg_project_created">Dự án đã được khởi tạo</string>
+    <string name="msg_join_project_success">Đã tham gia dự án: %s</string>
+    <string name="msg_error_loading_docs">Lỗi tải danh sách tài liệu</string>
+    <string name="msg_invitation_accepted">Đã chấp nhận lời mời</string>
+    <!-- Tasks List UI -->
+    <string name="task_section_overdue">Quá hạn</string>
+    <string name="task_section_today">Hôm nay</string>
+    <string name="task_section_upcoming">Sắp tới</string>
+    <string name="task_section_day_format">Nhiệm vụ Ngày %s</string>
+    <string name="task_section_completed">Đã hoàn thành</string>
+    <string name="task_progress_format">Tiến độ: %1$d/%2$d thành viên đã xong</string>
+    <string name="task_status_reminded">Đã nhắc nhở</string>
+    <string name="task_status_waiting">Đang chờ đến hạn</string>
+    
+    <string name="limit_select_priorities">Chọn danh mục ưu tiên</string>
+    <string name="mode_overdue_all">Tất cả quá hạn</string>
+    <string name="mode_upcoming">Sắp tới</string>
+    <string name="mode_priorities">Ưu tiên của tôi</string>
+    <string name="mode_reminders">Nhắc nhở</string>
+    <string name="mode_past">Việc đã qua</string>
+    <string name="mode_today">Hôm nay</string>
+    <!-- Project Details -->
+    <string name="tab_board">Bảng</string>
+    <string name="tab_stats">Thống kê</string>
+    <string name="tab_members">Thành viên</string>
+    <string name="tab_docs">Tài liệu</string>
+    
+    <string name="project_title_default">Thông tin dự án</string>
+    <string name="project_no_tasks">Chưa có nhiệm vụ nào trong dự án</string>
+    <string name="project_add_task_tip">Nhấn + để bắt đầu thêm công việc mới</string>
+    <string name="project_invite_via_email">Mời thành viên qua Email</string>
+    <string name="project_members_header">Thành viên dự án</string>
+    <string name="default_web_client_id">YOUR_CLIENT_ID_HERE.apps.googleusercontent.com</string>
+</resources>
